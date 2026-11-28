@@ -25,8 +25,8 @@ android {
         manifestPlaceholders["receiverLabel"] = if (compatibilityTestPackage) "Miracast 兼容测试3" else "@string/app_name"
         minSdk = 21
         targetSdk = 36
-        versionCode = 25
-        versionName = "1.2.16"
+        versionCode = 26
+        versionName = "1.2.17"
         buildConfigField("boolean", "USE_UXPLAY", useUxPlay.toString())
         if (useUxPlay) minSdk = 23
 
@@ -64,6 +64,13 @@ android {
             reset()
             include(*targetAbis.toTypedArray())
             isUniversalApk = buildUniversalApk
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // root 需要从 nativeLibraryDir 执行 libwfdctl.so，安装时必须将它解压到磁盘。
+            useLegacyPackaging = true
         }
     }
 

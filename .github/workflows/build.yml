@@ -85,9 +85,12 @@ jobs:
               badging = subprocess.check_output([str(aapt), 'dump', 'badging', str(apk)], text=True)
               assert f"package: name='{application_id}'" in badging, badging
               assert f"sdkVersion:'{23 if native else 21}'" in badging, badging
+              manifest = subprocess.check_output([str(aapt), 'dump', 'xmltree', str(apk), 'AndroidManifest.xml'], text=True)
+              assert re.search(r'android:extractNativeLibs\([^)]+\)=\(type 0x12\)0x(?:ffffffff|1)\b', manifest), f'{apk}: native helpers must be extracted'
               with zipfile.ZipFile(apk) as archive:
                   libraries = {name for name in archive.namelist() if name.startswith('lib/') and name.endswith('.so')}
                   assert libraries and all(name.startswith('lib/armeabi-v7a/') for name in libraries)
+                  assert 'lib/armeabi-v7a/libwfdctl.so' in libraries, f'{apk}: missing Miracast helper'
                   expected = {'libairplay_native.so', 'libcrypto.so', 'liboboe.so', 'libc++_shared.so'}
                   for name in expected:
                       entry = f'lib/armeabi-v7a/{name}'
